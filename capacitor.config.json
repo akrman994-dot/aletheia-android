@@ -1,0 +1,6 @@
+{
+  "appId": "com.aletheia.knowledge",
+  "appName": "Aletheia",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
