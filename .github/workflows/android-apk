@@ -1,0 +1,48 @@
+
+name: Build Aletheia APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Prepare files
+        run: |
+          mkdir -p www
+          HTML=$(find . -type f \( -name index.html -o -name index.htmlapk \) -not -path './node_modules/*' | head -n 1)
+          test -n "$HTML"
+          ROOT=$(dirname "$HTML")
+          cp "$HTML" www/index.html
+          cp "$ROOT/manifest.webmanifest" www/ 2>/dev/null || true
+          cp "$ROOT/service-worker.js" www/ 2>/dev/null || true
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android
+        run: npx cap add android
+
+      - name: Sync Android
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aletheia-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+  

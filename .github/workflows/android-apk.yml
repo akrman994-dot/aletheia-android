@@ -1,9 +1,0 @@
-      - name: Prepare files
-        run: |
-          mkdir -p www
-          HTML=$(find . -name index.html -not -path './node_modules/*' | head -n 1)
-          test -n "$HTML"
-          ROOT=$(dirname "$HTML")
-          cp "$HTML" www/index.html
-          cp "$ROOT/manifest.webmanifest" www/ 2>/dev/null || true
-          cp "$ROOT/service-worker.js" www/ 2>/dev/null || true
