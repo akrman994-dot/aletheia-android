@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101722">
+<meta name="description" content="Aletheia: local knowledge, claim, evidence and research-source management.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Aletheia 5.0</title>
+<style>
+:root{
+ --bg:#0b111b;--panel:#121c2a;--panel2:#182536;--line:#29384b;
+ --text:#edf2f7;--muted:#9aaabd;--gold:#d6b36a;--teal:#66c8bd;
+ --red:#e58c8c;--green:#8ed1a6;--blue:#8db9ec;--radius:17px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 80% -10%,#1b3040 0,transparent 35%),var(--bg);
+ color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1240px;margin:auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 2px 22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border:1px solid #8f794e;border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:23px}
+h1{font-size:22px;letter-spacing:2px;margin:0}
+.sub{font-size:12px;color:var(--muted)}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:11px}
+button:hover{border-color:var(--gold)}
+.primary{background:var(--gold);color:#1b1b1b;border-color:var(--gold);font-weight:700}
+.danger{border-color:#70434b;color:#ffc1c1}
+nav{display:flex;gap:8px;overflow:auto;padding:5px 0 16px}
+nav button{white-space:nowrap;color:var(--muted)}
+nav button.active{background:#26394b;color:var(--gold);border-color:#8d7547}
+main{min-height:65vh}
+.panel{background:linear-gradient(145deg,var(--panel),#101925);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:5px 0}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:14px}
+.stat strong{display:block;font-size:27px;color:var(--gold)}
+.stat span{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,textarea,select{width:100%;background:#0c1420;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--teal)}
+textarea{min-height:86px;resize:vertical}
+.field{margin:10px 0}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list{display:grid;gap:10px}
+.item{background:#101a27;border:1px solid var(--line);border-radius:13px;padding:13px}
+.item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item h3{margin:0}
+.tag{display:inline-block;border-radius:30px;padding:2px 9px;font-size:11px;background:#26394b;color:#c8d8e8;margin:2px}
+.tag.support{color:var(--green)}.tag.oppose{color:var(--red)}.tag.context{color:var(--blue)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions button{font-size:12px;padding:6px 9px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.hidden{display:none!important}
+.notice{border-right:3px solid var(--gold);padding:9px 12px;background:#1c2632;color:#cbd5df;border-radius:8px;font-size:13px}
+.badge{font-size:11px;color:var(--gold)}
+.modal-back{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+.modal-back.show{display:flex}
+.modal{background:#121d2b;border:1px solid var(--line);border-radius:18px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.graph{min-height:270px;overflow:auto;background:#0c1420;border:1px solid var(--line);border-radius:13px;padding:12px}
+.graph svg{min-width:620px;width:100%;height:300px}
+.node{fill:#20364a;stroke:#d6b36a;stroke-width:1.5}
+.edge{stroke:#68869b;stroke-width:1.5}
+.node-text{fill:#edf2f7;font-size:12px}
+footer{text-align:center;color:#75869a;font-size:11px;padding:25px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.app{padding:12px}header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}.header-actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">Α</div><div><h1>ALETHEIA</h1><div class="sub">منظومة البحث وإدارة المعرفة والأدلة · الإصدار 5.0</div></div></div>
+ <div class="header-actions">
+  <button onclick="openHelp()">دليل الاستخدام</button>
+  <button onclick="exportData()">تصدير نسخة</button>
+  <button onclick="document.getElementById('importFile').click()">استيراد</button>
+  <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+ </div>
+</header>
+<nav id="nav">
+ <button class="active" data-page="home" onclick="showPage('home',this)">الرئيسية</button>
+ <button data-page="claims" onclick="showPage('claims',this)">الادعاءات</button>
+ <button data-page="evidence" onclick="showPage('evidence',this)">الأدلة والمصادر</button>
+ <button data-page="analysis" onclick="showPage('analysis',this)">المراجعة والتحليل</button>
+ <button data-page="graph" onclick="showPage('graph',this)">شبكة المعرفة</button>
+ <button data-page="library" onclick="showPage('library',this)">مكتبة المصادر</button>
+ <button data-page="activity" onclick="showPage('activity',this)">سجل النشاط</button>
+ <button data-page="settings" onclick="showPage('settings',this)">الإعدادات</button>
+</nav>
+<main>
+<section id="page-home">
+ <div class="panel"><span class="badge">مساحة بحث معرفية</span><h2>مرحباً بك في Aletheia</h2>
+ <p class="muted">نظّم الادعاءات، اربطها بالأدلة، ابنِ مكتبة مصادر، وسجّل المراجعات المنهجية. التطبيق لا يحكم تلقائياً على حقيقة الادعاءات.</p>
+ <div class="actions"><button class="primary" onclick="openClaim()">＋ إضافة ادعاء</button><button onclick="openEvidence()">＋ إضافة دليل</button></div></div>
+ <div class="grid" id="stats"></div>
+ <div class="two" style="margin-top:14px">
+  <div class="panel"><h2>آخر الادعاءات</h2><div id="recentClaims" class="list"></div></div>
+  <div class="panel"><h2>تنبيهات جودة البيانات</h2><div id="homeAlerts" class="list"></div></div>
+ </div>
+</section>
+<section id="page-claims" class="hidden">
+ <div class="panel"><div class="item-head"><div><h2>سجل الادعاءات</h2><p class="muted">كل فكرة أو فرضية تريد فحصها وتوثيقها.</p></div><button class="primary" onclick="openClaim()">＋ ادعاء جديد</button></div>
+ <div class="toolbar"><input id="claimSearch" placeholder="ابحث في الادعاءات..." oninput="renderClaims()"><select id="claimStatus" onchange="renderClaims()"><option value="">كل الحالات</option><option>قيد البحث</option><option>مدعوم جزئياً</option><option>متنازع عليه</option><option>غير محسوم</option><option>مؤرشف</option></select></div>
+ <div id="claimsList" class="list"></div></div>
+</section>
+<section id="page-evidence" class="hidden">
+ <div class="panel"><div class="item-head"><div><h2>الأدلة والمصادر</h2><p class="muted">وثّق المصدر قبل الاستنتاج منه.</p></div><button class="primary" onclick="openEvidence()">＋ دليل جديد</button></div>
+ <div class="toolbar"><input id="evidenceSearch" placeholder="ابحث بالعنوان أو المؤلف أو الناشر..." oninput="renderEvidence()"><select id="evidenceType" onchange="renderEvidence()"><option value="">كل التصنيفات</option><option value="support">مؤيد</option><option value="oppose">معارض</option><option value="context">سياقي</option></select></div>
+ <div id="evidenceList" class="list"></div></div>
+</section>
+<section id="page-analysis" class="hidden">
+ <div class="panel"><h2>مراجعة وتحليل السجلات</h2><p class="muted">فحوص اكتمال وتوازن ومراجعات منهجية مسجلة يدوياً؛ ليست تحكيماً علمياً آلياً.</p><div id="analysisSummary" class="grid"></div></div>
+ <div class="two"><div class="panel"><h2>الادعاءات التي تحتاج مراجعة</h2><div id="claimReviews" class="list"></div></div><div class="panel"><h2>مصادر تحتاج استكمالاً</h2><div id="sourceReviews" class="list"></div></div></div>
+</section>
+<section id="page-graph" class="hidden">
+ <div class="panel"><h2>شبكة العلاقات المعرفية</h2><p class="muted">يعرض هذا الرسم الادعاءات والأدلة المرتبطة بها. لا يعني الاتصال أن الدليل يثبت الادعاء.</p>
+ <div class="graph" id="graphView"></div><div id="graphLegend" class="muted" style="margin-top:8px">خط متصل = ارتباط مسجل بين دليل وادعاء.</div></div>
+</section>
+
+<section id="page-library" class="hidden">
+ <div class="panel"><h2>مكتبة المصادر والأبحاث</h2>
+ <p class="muted">عرض موحد للكتب والأبحاث والتقارير المسجلة. المكتبة محلية ولا تستورد الدراسات تلقائياً.</p>
+ <div class="toolbar"><input id="librarySearch" placeholder="ابحث بالعنوان أو المؤلف أو DOI..." oninput="renderLibrary()"><select id="libraryKind" onchange="renderLibrary()"><option value="">كل أنواع المصادر</option><option>بحث علمي</option><option>كتاب</option><option>مؤسسة</option><option>تقرير</option><option>مراجعة علمية</option><option>مصدر أولي</option><option>أخرى</option></select></div>
+ <div id="libraryList" class="list"></div></div>
+</section>
+<section id="page-activity" class="hidden">
+ <div class="panel"><h2>سجل النشاط والتغييرات</h2><p class="muted">آخر 150 عملية مسجلة على البيانات المحلية.</p>
+ <div class="actions"><button onclick="renderActivity()">تحديث السجل</button><button onclick="exportData()">تصدير البيانات والسجل</button></div>
+ <div id="activityList" class="list" style="margin-top:12px"></div></div>
+</section>
+<section id="page-settings" class="hidden">
+ <div class="panel"><h2>إدارة البيانات</h2><p class="muted">بيانات هذا الإصدار تحفظ محلياً في المتصفح على هذا الجهاز. صدّر نسخة احتياطية بانتظام.</p>
+ <div class="actions"><button class="primary" onclick="exportData()">تنزيل نسخة JSON</button><button onclick="document.getElementById('importFile').click()">استيراد نسخة JSON</button><button onclick="loadSamples()">إضافة أمثلة تعليمية</button><button class="danger" onclick="clearAll()">مسح كل البيانات</button></div>
+ <p class="notice" style="margin-top:14px">لا تمسح بيانات المتصفح أو التطبيق قبل تصدير نسخة احتياطية. التخزين المحلي ليس مزامنة سحابية.</p></div>
+ <div class="panel"><h2>حول Aletheia</h2><p>أداة لتنظيم المعرفة والادعاءات والأدلة والمراجع. لا تتصل تلقائياً بقواعد بيانات الأبحاث، ولا تتحقق من الروابط أو صحة الدراسات من تلقاء نفسها. لا يتضمن هذا الإصدار حسابات سحابية أو محرك ذكاء اصطناعي متصلاً.</p><p class="muted">الإصدار 5.0 · تطبيق محلي مستقل؛ الخدمات السحابية والذكاء الاصطناعي المتصل ليست مفعلة بعد.</p></div>
+</section>
+</main>
+<footer>ALETHEIA 5.0 · منظومة محلية لإدارة المعرفة والأدلة</footer>
+</div>
+<div class="modal-back" id="modalBack" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2 id="modalTitle">إضافة سجل</h2><button onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
+<script>
+"use strict";
+const KEY="aletheia_v01_data"; // Preserved for compatibility with earlier local Aletheia records.
+const TYPES={support:"مؤيد",oppose:"معارض",context:"سياقي"};
+let db={claims:[],evidence:[],history:[]};
+let editing=null;
+function uid(){return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){const d=JSON.parse(raw);db={claims:Array.isArray(d.claims)?d.claims:[],evidence:Array.isArray(d.evidence)?d.evidence.map(e=>({...e,claimIds:Array.isArray(e.claimIds)?e.claimIds:(e.claimId?[e.claimId]:[])})):[],history:Array.isArray(d.history)?d.history:[]};}
+ }catch(e){alert("تعذر قراءة البيانات المحلية. لا تمسح التخزين؛ صدّر أو افحص النسخة إن توفرت.");}
+ if(!db.claims.length&&!db.evidence.length)loadSamples(false);
+ renderAll();
+}
+function save(action="تحديث البيانات"){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ db.history.unshift({id:uid(),action,at:new Date().toISOString()});
+ db.history=db.history.slice(0,150);
+ localStorage.setItem(KEY,JSON.stringify(db));
+ renderAll();
+}
+function showPage(page,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById("page-"+page).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ (btn||document.querySelector(`[data-page="${page}"]`))?.classList.add("active");
+ renderAll();
+}
+function stats(){
+ const linked=db.evidence.filter(e=>e.claimIds?.length).length;
+ const missing=db.evidence.filter(e=>!e.author||!e.publisher||!e.date||!e.url).length;
+ document.getElementById("stats").innerHTML=[
+  [db.claims.length,"إجمالي الادعاءات"],[db.evidence.length,"إجمالي الأدلة"],
+  [linked,"أدلة مرتبطة"],[missing,"مصادر ناقصة البيانات"]
+ ].map(x=>`<div class="stat"><strong>${x[0]}</strong><span>${x[1]}</span></div>`).join("");
+}
+function claimEvidence(c){return db.evidence.filter(e=>(e.claimIds||[]).includes(c.id))}
+function renderHome(){
+ document.getElementById("recentClaims").innerHTML=db.claims.slice(0,4).map(c=>`<div class="item"><h3>${esc(c.title)}</h3><p class="muted">${esc(c.status||"قيد البحث")} · ${claimEvidence(c).length} دليل</p></div>`).join("")||'<div class="empty">لا توجد ادعاءات بعد.</div>';
+ const alerts=qualityAlerts();
+ document.getElementById("homeAlerts").innerHTML=alerts.slice(0,5).map(a=>`<div class="item"><span class="tag">${esc(a.kind)}</span> ${esc(a.text)}</div>`).join("")||'<div class="empty">لا توجد تنبيهات حالياً.</div>';
+}
+function renderClaims(){
+ const q=(document.getElementById("claimSearch")?.value||"").toLowerCase();
+ const st=document.getElementById("claimStatus")?.value||"";
+ const arr=db.claims.filter(c=>(!st||c.status===st)&&`${c.title} ${c.description} ${c.topic}`.toLowerCase().includes(q));
+ document.getElementById("claimsList").innerHTML=arr.map(c=>`<div class="item"><div class="item-head"><div><h3>${esc(c.title)}</h3><p class="muted">${esc(c.topic||"دون مجال")} · ${esc(c.status||"قيد البحث")}</p></div><span class="tag">${claimEvidence(c).length} دليل</span></div><p>${esc(c.description||"لا يوجد وصف.")}</p><div class="actions"><button onclick="viewClaim('${c.id}')">التفاصيل</button><button onclick="openClaim('${c.id}')">تعديل</button><button class="danger" onclick="deleteClaim('${c.id}')">حذف</button></div></div>`).join("")||'<div class="empty">لا توجد نتائج مطابقة.</div>';
+}
+function renderEvidence(){
+ const q=(document.getElementById("evidenceSearch")?.value||"").toLowerCase();
+ const t=document.getElementById("evidenceType")?.value||"";
+ const arr=db.evidence.filter(e=>(!t||e.type===t)&&`${e.title} ${e.author} ${e.publisher} ${e.notes} ${e.doi}`.toLowerCase().includes(q));
+ document.getElementById("evidenceList").innerHTML=arr.map(e=>`<div class="item"><div class="item-head"><div><h3>${esc(e.title)}</h3><p class="muted">${esc(e.author||"مؤلف غير محدد")} · ${esc(e.publisher||"ناشر غير محدد")} · ${esc(e.date||"دون تاريخ")}</p></div><span class="tag ${e.type}">${TYPES[e.type]||"غير مصنف"}</span></div><p class="muted">${esc(e.kind||"نوع المصدر غير محدد")} · ${esc(e.doi||"لا يوجد DOI")}</p><p class="muted">${reviewSummary(e)}</p><p>${esc(e.notes||"لا توجد ملاحظات.")}</p><div class="actions"><button onclick="viewEvidence('${e.id}')">عرض التفاصيل</button><button onclick="openEvidence('${e.id}')">تعديل</button><button class="danger" onclick="deleteEvidence('${e.id}')">حذف</button></div></div>`).join("")||'<div class="empty">لا توجد أدلة مطابقة.</div>';
+}
+function qualityAlerts(){
+ const a=[];
+ db.claims.forEach(c=>{if(!c.description)a.push({kind:"ادعاء",text:`وصف ناقص: ${c.title}`});if(!claimEvidence(c).length)a.push({kind:"علاقة",text:`لا توجد أدلة مرتبطة بالادعاء: ${c.title}`});});
+ db.evidence.forEach(e=>{
+  if(!e.author||!e.publisher||!e.date||!e.url)a.push({kind:"مصدر",text:`بيانات توثيق ناقصة في: ${e.title}`});
+  if(!e.claimIds?.length)a.push({kind:"علاقة",text:`الدليل غير مرتبط بادعاء: ${e.title}`});
+  if(!e.review||![e.review.relevance,e.review.method,e.review.transparency,e.review.independence,e.review.recency].some(v=>v!==""&&v!==undefined&&v!==null))a.push({kind:"مراجعة",text:`لم تسجل مراجعة منهجية للمصدر: ${e.title}`});
+ });
+ const seen=new Set();db.evidence.forEach(e=>{const k=(e.title||"").trim().toLowerCase();if(k&&seen.has(k))a.push({kind:"تكرار",text:`عنوان مصدر مكرر أو متشابه: ${e.title}`});else if(k)seen.add(k);});
+ return a;
+}
+function renderAnalysis(){
+ const counts={support:0,oppose:0,context:0};
+ db.evidence.forEach(e=>counts[e.type]=(counts[e.type]||0)+1);
+ document.getElementById("analysisSummary").innerHTML=[
+  [counts.support,"أدلة مؤيدة"],[counts.oppose,"أدلة معارضة"],[counts.context,"أدلة سياقية"],[qualityAlerts().length,"ملاحظات جودة"]
+ ].map(x=>`<div class="stat"><strong>${x[0]}</strong><span>${x[1]}</span></div>`).join("");
+ document.getElementById("claimReviews").innerHTML=db.claims.map(c=>{let es=claimEvidence(c);let s=es.filter(e=>e.type==="support").length,o=es.filter(e=>e.type==="oppose").length;return `<div class="item"><h3>${esc(c.title)}</h3><p class="muted">مؤيد: ${s} · معارض: ${o} · سياقي: ${es.length-s-o}</p><p>${!es.length?"لا توجد أدلة مرتبطة.":s&&o?"توجد أدلة باتجاهات مختلفة؛ راجع المنهج والسياق.": "التصنيف الحالي لا يكفي وحده للحكم على صحة الادعاء."}</p></div>`}).join("")||'<div class="empty">لا توجد ادعاءات.</div>';
+ const incomplete=db.evidence.filter(e=>!e.author||!e.publisher||!e.date||!e.url);
+ document.getElementById("sourceReviews").innerHTML=incomplete.length?incomplete.map(e=>{
+  const missing=[];
+  if(!e.author)missing.push("المؤلف / الجهة");
+  if(!e.publisher)missing.push("الناشر");
+  if(!e.date)missing.push("تاريخ النشر");
+  if(!e.url)missing.push("رابط المصدر");
+  return `<div class="item">
+   <h3>${esc(e.title||"مصدر بلا عنوان")}</h3>
+   <p class="muted">الحقول الناقصة: ${missing.map(esc).join("، ")}</p>
+   <div class="actions">
+    <button type="button" onclick="viewEvidence('${esc(e.id)}')">عرض التفاصيل</button>
+    <button type="button" class="primary" onclick="openEvidence('${esc(e.id)}')">استكمال / تعديل</button>
+   </div>
+  </div>`;
+ }).join(""):'<div class="empty">حقول التوثيق الأساسية مكتملة في السجلات الحالية.</div>';
+}
+function renderGraph(){
+ const host=document.getElementById("graphView");
+ if(!db.claims.length){host.innerHTML='<div class="empty">أضف ادعاءً لعرض الشبكة.</div>';return}
+ let nodes=db.claims.slice(0,7), evs=db.evidence.slice(0,10), positions=[];
+ let svg='<svg viewBox="0 0 760 300" role="img" aria-label="رسم علاقات الادعاءات والأدلة">';
+ nodes.forEach((c,i)=>positions.push({x:130,y:35+i*36,label:c.title.slice(0,22),id:c.id,claim:true}));
+ evs.forEach((e,i)=>positions.push({x:570,y:25+i*25,label:e.title.slice(0,22),id:e.id,claim:false}));
+ positions.forEach(p=>{if(!p.claim){let e=db.evidence.find(x=>x.id===p.id);(e.claimIds||[]).forEach(cid=>{let ci=positions.findIndex(x=>x.id===cid);let ei=positions.findIndex(x=>x.id===p.id);if(ci>=0)svg+=`<line class="edge" x1="245" y1="${positions[ci].y+10}" x2="475" y2="${p.y+10}"/>`;});}});
+ positions.forEach(p=>{let x=p.claim?25:475;svg+=`<rect class="node" x="${x}" y="${p.y}" width="220" height="25" rx="8"/><text class="node-text" x="${x+110}" y="${p.y+17}" text-anchor="middle">${esc(p.label)}</text>`});
+ svg+='</svg>';host.innerHTML=svg;
+}
+
+function reviewSummary(e){
+ const r=e.review||{};
+ const vals=[r.relevance,r.method,r.transparency,r.independence,r.recency]
+  .filter(v=>v!==""&&v!==undefined&&v!==null&&Number.isFinite(Number(v))).map(Number);
+ return vals.length?`مراجعة منهجية: ${vals.length}/5 محاور مقيمة · متوسط وصفي ${(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)}/4 (ليس درجة حقيقة)`:"لم تُسجل مراجعة منهجية.";
+}
+function renderLibrary(){
+ const q=(document.getElementById("librarySearch")?.value||"").toLowerCase();
+ const k=document.getElementById("libraryKind")?.value||"";
+ const arr=db.evidence.filter(e=>(!k||e.kind===k)&&`${e.title} ${e.author} ${e.publisher} ${e.doi} ${e.notes}`.toLowerCase().includes(q));
+ const host=document.getElementById("libraryList");if(!host)return;
+ host.innerHTML=arr.map(e=>`<div class="item"><div class="item-head"><div><h3>${esc(e.title)}</h3><p class="muted">${esc(e.author||"مؤلف غير محدد")} · ${esc(e.publisher||"ناشر غير محدد")}</p></div><span class="tag">${esc(e.kind||"مصدر")}</span></div><p class="muted">DOI: ${esc(e.doi||"غير مسجل")} · ${reviewSummary(e)}</p><div class="actions"><button onclick="viewEvidence('${esc(e.id)}')">فتح البطاقة</button><button onclick="openEvidence('${esc(e.id)}')">تعديل</button></div></div>`).join("")||'<div class="empty">لا توجد مصادر مطابقة في المكتبة.</div>';
+}
+function renderActivity(){
+ const host=document.getElementById("activityList");if(!host)return;
+ host.innerHTML=(db.history||[]).map(h=>`<div class="item"><b>${esc(h.action||"عملية")}</b><p class="muted">${esc(h.at?new Date(h.at).toLocaleString("ar-IQ"):"تاريخ غير متوفر")}</p></div>`).join("")||'<div class="empty">لا يوجد سجل نشاط بعد.</div>';
+}
+
+function renderAll(){stats();renderHome();renderClaims();renderEvidence();renderAnalysis();renderGraph();renderLibrary();renderActivity();}
+function openModal(title,html){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=html;document.getElementById("modalBack").classList.add("show")}
+function closeModal(){document.getElementById("modalBack").classList.remove("show");editing=null}
+function openClaim(id=null){
+ const c=id?db.claims.find(x=>x.id===id):{};
+ editing={kind:"claim",id};
+ openModal(id?"تعديل الادعاء":"إضافة ادعاء",`
+ <form onsubmit="submitClaim(event)">
+ <div class="field"><label>عنوان الادعاء *</label><input id="cTitle" required value="${esc(c.title||"")}" placeholder="اكتب الادعاء بوضوح"></div>
+ <div class="field"><label>الوصف والتحديد</label><textarea id="cDesc">${esc(c.description||"")}</textarea></div>
+ <div class="form-grid"><div class="field"><label>المجال</label><input id="cTopic" value="${esc(c.topic||"")}" placeholder="مثلاً: فيزياء"></div><div class="field"><label>حالة البحث</label><select id="cStatus">${["قيد البحث","مدعوم جزئياً","متنازع عليه","غير محسوم","مؤرشف"].map(x=>`<option ${c.status===x?"selected":""}>${x}</option>`).join("")}</select></div></div>
+ <div class="field"><label>ملاحظات / حدود الادعاء</label><textarea id="cNotes">${esc(c.notes||"")}</textarea></div>
+ <button class="primary" type="submit">حفظ الادعاء</button></form>`);
+}
+function submitClaim(ev){
+ ev.preventDefault();let old=editing.id?db.claims.find(x=>x.id===editing.id):null;
+ let c={id:old?.id||uid(),title:val("cTitle"),description:val("cDesc"),topic:val("cTopic"),status:val("cStatus"),notes:val("cNotes"),created:old?.created||new Date().toISOString(),updated:new Date().toISOString()};
+ if(old)Object.assign(old,c);else db.claims.unshift(c);
+ closeModal();save(old?"تعديل ادعاء":"إضافة ادعاء");
+}
+function openEvidence(id=null){
+ const e=id?db.evidence.find(x=>x.id===id):{};
+ editing={kind:"evidence",id};
+ const selected=e.claimIds||[];
+ const review=e.review||{};
+ openModal(id?"تعديل الدليل والمصدر":"إضافة دليل ومصدر",`
+ <form onsubmit="submitEvidence(event)">
+ <div class="field"><label>عنوان الدليل *</label><input id="eTitle" required value="${esc(e.title||"")}" placeholder="عنوان البحث أو الكتاب أو التقرير"></div>
+ <div class="form-grid">
+ <div class="field"><label>المؤلف / المؤسسة</label><input id="eAuthor" value="${esc(e.author||"")}" placeholder="اسم المؤلف أو الجهة"></div>
+ <div class="field"><label>الناشر / المجلة</label><input id="ePublisher" value="${esc(e.publisher||"")}"></div>
+ <div class="field"><label>تاريخ النشر</label><input id="eDate" type="date" value="${esc(e.date||"")}"></div>
+ <div class="field"><label>نوع المصدر</label><select id="eKind">${["بحث علمي","كتاب","مؤسسة","تقرير","مراجعة علمية","مصدر أولي","أخرى"].map(x=>`<option ${e.kind===x?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div class="field"><label>DOI</label><input id="eDoi" value="${esc(e.doi||"")}" placeholder="10.xxxx/..."></div>
+ <div class="field"><label>رقم الصفحات / المجلد</label><input id="ePages" value="${esc(e.pages||"")}"></div>
+ </div>
+ <div class="field"><label>رابط المصدر</label><input id="eUrl" type="url" value="${esc(e.url||"")}" placeholder="https://..."></div>
+ <div class="field"><label>علاقة الدليل بالادعاء</label><select id="eType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${e.type===k?"selected":""}>${v}</option>`).join("")}</select></div>
+ <div class="field"><label>الادعاءات المرتبطة (يمكن اختيار أكثر من واحد)</label><div class="item">${db.claims.map(c=>`<label><input style="width:auto" type="checkbox" name="claimIds" value="${c.id}" ${selected.includes(c.id)?"checked":""}> ${esc(c.title)}</label>`).join("")||"أضف ادعاءً أولاً."}</div></div>
+
+ <div class="panel" style="margin:12px 0"><h3>مراجعة منهجية للمصدر (اختيارية)</h3>
+ <p class="muted">قيّم كل محور من 0 إلى 4، أو اتركه غير مقيّم. هذه درجات توثيقية وليست حكماً على صحة المصدر.</p>
+ <div class="form-grid">
+ <div class="field"><label>ملاءمة المصدر للادعاء</label><select id="eRel"><option value="">غير مقيّم</option><option value="0">0 — غير ملائم</option><option value="1">1 — ضعيف</option><option value="2">2 — متوسط</option><option value="3">3 — جيد</option><option value="4">4 — مباشر جداً</option></select></div>
+ <div class="field"><label>وضوح المنهج</label><select id="eMethod"><option value="">غير مقيّم</option><option value="0">0 — غير واضح</option><option value="1">1 — محدود</option><option value="2">2 — متوسط</option><option value="3">3 — واضح</option><option value="4">4 — مفصل وقابل للفحص</option></select></div>
+ <div class="field"><label>شفافية البيانات</label><select id="eTrans"><option value="">غير مقيّم</option><option value="0">0 — غير متاحة</option><option value="1">1 — محدودة</option><option value="2">2 — جزئية</option><option value="3">3 — جيدة</option><option value="4">4 — عالية</option></select></div>
+ <div class="field"><label>الاستقلالية / تضارب المصالح</label><select id="eInd"><option value="">غير مقيّم</option><option value="0">0 — تضارب جوهري</option><option value="1">1 — مخاوف كبيرة</option><option value="2">2 — غير محسوم</option><option value="3">3 — مخاوف محدودة</option><option value="4">4 — استقلالية موثقة</option></select></div>
+ <div class="field"><label>حداثة المصدر بالنسبة للموضوع</label><select id="eRec"><option value="">غير مقيّم</option><option value="0">0 — قديم جداً</option><option value="1">1 — قديم</option><option value="2">2 — مقبول</option><option value="3">3 — حديث</option><option value="4">4 — حديث جداً</option></select></div>
+ </div>
+ <div class="field"><label>سبب التقييم / ملاحظات المراجع</label><textarea id="eScoreNotes" placeholder="اشرح سبب الدرجات أو سبب تركها غير مقيّمة."></textarea></div></div>
+ <div class="field"><label>ملاحظات حول الدليل وما يقوله فعلاً</label><textarea id="eNotes">${esc(e.notes||"")}</textarea></div>
+ <div class="field"><label>القيود المنهجية / حدود المصدر</label><textarea id="eLimits">${esc(e.limits||"")}</textarea></div>
+ <div class="field"><label>اقتباس قصير أو موضع الاستشهاد (اختياري)</label><textarea id="eQuote">${esc(e.quote||"")}</textarea></div>
+ <button class="primary" type="submit">حفظ الدليل</button></form>`);
+ ["eRel","eMethod","eTrans","eInd","eRec"].forEach((id,i)=>{const key=["relevance","method","transparency","independence","recency"][i];const el=document.getElementById(id);if(el)el.value=review[key]??"";});
+ const scoreNotes=document.getElementById("eScoreNotes");if(scoreNotes)scoreNotes.value=review.notes||"";
+}
+function submitEvidence(ev){
+ ev.preventDefault();let old=editing.id?db.evidence.find(x=>x.id===editing.id):null;
+ let ids=[...document.querySelectorAll('input[name="claimIds"]:checked')].map(x=>x.value);
+ let e={id:old?.id||uid(),title:val("eTitle"),author:val("eAuthor"),publisher:val("ePublisher"),date:val("eDate"),kind:val("eKind"),doi:val("eDoi"),pages:val("ePages"),url:val("eUrl"),type:val("eType"),claimIds:ids,review:{relevance:val("eRel"),method:val("eMethod"),transparency:val("eTrans"),independence:val("eInd"),recency:val("eRec"),notes:val("eScoreNotes")},notes:val("eNotes"),limits:val("eLimits"),quote:val("eQuote"),created:old?.created||new Date().toISOString(),updated:new Date().toISOString()};
+ if(old)Object.assign(old,e);else db.evidence.unshift(e);
+ closeModal();save(old?"تعديل دليل":"إضافة دليل");
+}
+function val(id){return document.getElementById(id)?.value?.trim()||""}
+function viewClaim(id){
+ let c=db.claims.find(x=>x.id===id),es=claimEvidence(c);
+ openModal("تفاصيل الادعاء",`<h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><p class="muted">المجال: ${esc(c.topic||"غير محدد")} · الحالة: ${esc(c.status)}</p><p>${esc(c.notes||"")}</p><h3 style="margin-top:18px">الأدلة المرتبطة (${es.length})</h3>${es.map(e=>`<div class="item"><b>${esc(e.title)}</b><p class="muted">${esc(e.author)} · ${TYPES[e.type]}</p><button onclick="closeModal();viewEvidence('${e.id}')">تفاصيل الدليل</button></div>`).join("")||"لا توجد أدلة مرتبطة."}`);
+}
+function viewEvidence(id){
+ let e=db.evidence.find(x=>x.id===id),linked=db.claims.filter(c=>(e.claimIds||[]).includes(c.id));
+ openModal("بطاقة المصدر الكاملة",`<h3>${esc(e.title)}</h3><p class="muted">${esc(e.author||"مؤلف غير محدد")} · ${esc(e.publisher||"ناشر غير محدد")} · ${esc(e.date||"دون تاريخ")}</p><p><span class="tag ${e.type}">${TYPES[e.type]}</span> ${esc(e.kind)}</p><p>DOI: ${esc(e.doi||"غير متوفر")} · الصفحات: ${esc(e.pages||"غير محددة")}</p><p>الرابط: ${e.url?`<a style="color:var(--teal)" target="_blank" rel="noopener" href="${esc(e.url)}">${esc(e.url)}</a>`:"غير متوفر"}</p><h3>المراجعة المنهجية</h3><p>${esc(reviewSummary(e))}</p><p>${esc(e.review?.notes||"لم تسجل ملاحظات تقييم.")}</p><h3>ماذا يقول الدليل؟</h3><p>${esc(e.notes||"لا توجد ملاحظات.")}</p><h3>القيود المنهجية</h3><p>${esc(e.limits||"لم تسجل قيود.")}</p><h3>موضع الاستشهاد</h3><p>${esc(e.quote||"غير محدد")}</p><h3>الادعاءات المرتبطة</h3>${linked.map(c=>`<div class="item">${esc(c.title)}</div>`).join("")||"لا توجد روابط."}<div class="actions" style="margin-top:14px"><button type="button" class="primary" onclick="closeModal();openEvidence('${esc(e.id)}')">تعديل هذا المصدر</button><button type="button" onclick="closeModal()">إغلاق</button></div>`);
+}
+function deleteClaim(id){
+ if(!confirm("حذف الادعاء؟ ستبقى الأدلة لكن ستزال علاقته بهذا الادعاء."))return;
+ db.claims=db.claims.filter(c=>c.id!==id);db.evidence.forEach(e=>e.claimIds=(e.claimIds||[]).filter(x=>x!==id));save("حذف ادعاء");
+}
+function deleteEvidence(id){if(!confirm("حذف هذا الدليل نهائياً؟"))return;db.evidence=db.evidence.filter(e=>e.id!==id);save("حذف دليل")}
+function exportData(){
+ const blob=new Blob([JSON.stringify({...db,exportedAt:new Date().toISOString(),app:"Aletheia 5.0"},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Aletheia_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!Array.isArray(d.claims)||!Array.isArray(d.evidence))throw Error("invalid");if(!confirm("سيتم استبدال البيانات الحالية بالنسخة المستوردة. هل صدّرت نسخة من بياناتك الحالية؟"))return;db={claims:d.claims.map(c=>({...c})),evidence:d.evidence.map(e=>({...e,claimIds:Array.isArray(e.claimIds)?e.claimIds:(e.claimId?[e.claimId]:[]),review:e.review||{}})),history:Array.isArray(d.history)?d.history:[]};save("استيراد نسخة");alert("تم استيراد البيانات.");}catch(e){alert("الملف غير صالح أو لا يتوافق مع تنسيق Aletheia.");}event.target.value="";};
+ reader.readAsText(file);
+}
+function clearAll(){if(!confirm("تحذير: هذا يمسح كل الادعاءات والأدلة من هذا المتصفح. هل أنت متأكد؟"))return;if(!confirm("تأكيد أخير: هل لديك نسخة احتياطية؟"))return;db={claims:[],evidence:[],history:[]};save("مسح جميع البيانات")}
+function loadSamples(shouldRender=true){
+ const hasSample=db.claims.some(c=>c.id==="sample-water");
+ if(hasSample){if(shouldRender)alert("الأمثلة موجودة بالفعل.");return}
+ db.claims.unshift({id:"sample-water",title:"يتجمد الماء النقي عند ضغط جوي قياسي قرب 0 درجة مئوية",description:"صياغة تعليمية عامة. يجب تحديد الضغط والنقاوة والظروف التجريبية عند الاستخدام العلمي.",topic:"الكيمياء والفيزياء",status:"قيد البحث",notes:"الادعاء مرتبط بظروف محددة ولا ينبغي تعميمه دون ذكرها.",created:new Date().toISOString()});
+ db.evidence.unshift(
+ {id:"sample-nist",title:"Water: Phase Diagram and Physical Properties (مرجع تعليمي)",author:"National Institute of Standards and Technology (NIST)",publisher:"NIST",date:"",kind:"مؤسسة",doi:"",pages:"",url:"https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185",type:"context",claimIds:["sample-water"],notes:"مرجع مؤسسي لبيانات الماء وخصائصه. يجب الرجوع إلى الصفحة والبيانات المحددة قبل الاستشهاد بنتيجة بعينها.",limits:"صفحة مرجعية للخصائص وليست بحد ذاتها تجربة جديدة تثبت كل صياغة للادعاء.",quote:"",created:new Date().toISOString()},
+ {id:"sample-iapws",title:"IAPWS Releases and Guidelines on Properties of Water",author:"International Association for the Properties of Water and Steam",publisher:"IAPWS",date:"",kind:"مؤسسة / معيار علمي",doi:"",pages:"",url:"https://www.iapws.org/",type:"context",claimIds:["sample-water"],notes:"جهة علمية متخصصة في خواص الماء والبخار. المثال يوضح كيفية تسجيل مرجع معياري.",limits:"يجب تحديد الوثيقة المناسبة وإصدارها والجزء ذي الصلة قبل استخدامه كدليل مباشر.",quote:"",created:new Date().toISOString()}
+ );
+ if(shouldRender)save("إضافة أمثلة تعليمية");else localStorage.setItem(KEY,JSON.stringify(db));
+}
+function openHelp(){
+ openModal("دليل استخدام Aletheia",`<h3>1. ابدأ بادعاء</h3><p>افتح الادعاءات ثم أضف عبارة واحدة محددة يمكن فحصها. اكتب المجال وحدود الادعاء.</p><h3>2. أضف مصدراً</h3><p>من الأدلة والمصادر اكتب العنوان والمؤلف والناشر والتاريخ والرابط وDOI إن وجد.</p><h3>3. اربط المصدر</h3><p>اختر الادعاء أو الادعاءات المرتبطة. ثم صنف علاقته: مؤيد أو معارض أو سياقي.</p><h3>4. راجع المنهج</h3><p>اكتب ماذا يقول المصدر فعلاً، وما حدوده، وهل يناسب الادعاء. لا تساوِ بين عدد الأدلة وقوتها.</p><h3>5. افحص الشبكة والتحليل</h3><p>استعمل شبكة المعرفة لرؤية الروابط، والمراجعة لاكتشاف الحقول الناقصة والتصنيفات غير المتوازنة.</p><h3>6. احمِ بياناتك</h3><p>صدّر JSON بانتظام واحفظه في مكان آمن. الاستيراد يستبدل البيانات الحالية بعد التأكيد.</p><div class="notice">Aletheia لا يجلب الأبحاث تلقائياً، ولا يتحقق من صحة الروابط أو المراجع أو النتائج. تحقق من المصدر الأصلي بنفسك.</div>`);
+}
+window.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+load();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
